@@ -40,7 +40,7 @@ CSS transition, или переход, описывает, как браузер
 
 Transition не описывает самостоятельный сценарий. Он запускается, когда подходящее свойство действительно меняет вычисленное значение.
 
-Переход возможен, если браузер умеет анимировать это свойство и находить промежуточные значения между начальным и конечным состояниями. Например, цвет или длину можно интерполировать, а многие дискретные значения переключаются без плавных промежуточных состояний.
+Цвет или длина могут плавно меняться между двумя значениями. Для дискретных свойств переход по умолчанию не запускается. `transition-behavior: allow-discrete` разрешает такой переход, но не создаёт промежуточных значений: свойство переключится в определённый момент.
 
 CSS animation, или ключевая анимация, связывает элемент с временным сценарием `@keyframes`:
 
@@ -208,57 +208,28 @@ Animation может начаться сразу после применения
 ## Дополнительные вопросы
 
 <details>
-<summary><strong>Когда transition, а когда animation?</strong></summary>
+<summary><strong>Почему transition не срабатывает при первом появлении элемента?</strong></summary>
 
 <dl>
 <dd>
 <h2></h2>
 
-Transition подходит, когда есть два состояния:
+При первом появлении у элемента может не быть предыдущего значения, с которого браузер мог бы начать переход. Например, сообщение только что добавили в DOM. `@starting-style` задаёт начальное значение для такого случая:
 
 ```css
-.button {
-  opacity: 0.7;
-  transition: opacity 150ms ease;
-}
-
-.button:hover {
+.notice {
   opacity: 1;
+  transition: opacity 200ms ease;
 }
-```
 
-Типичные случаи:
-
-- hover;
-- focus;
-- открытый и закрытый компонент;
-- активное состояние;
-- добавление или удаление класса.
-
-Animation подходит, когда требуется временной сценарий:
-
-```css
-@keyframes loading {
-  from {
-    transform: rotate(0);
-  }
-
-  to {
-    transform: rotate(1turn);
+@starting-style {
+  .notice {
+    opacity: 0;
   }
 }
 ```
 
-Она удобна, когда нужны:
-
-- несколько keyframes;
-- повторение;
-- направление `alternate`;
-- автоматический запуск;
-- пауза и продолжение;
-- независимый от смены состояния сценарий.
-
-Для обычного изменения между двумя состояниями transition обычно проще. Для циклического loader или сложной последовательности удобнее animation.
+При вставке `.notice` браузер использует `opacity: 0` как начальное значение и переходит к `opacity: 1`. Если элемент уже отображался и у него есть предыдущее значение, переход начнётся с него, а не со значения из `@starting-style`. Начальные правила участвуют в обычном каскаде: здесь одинаковая специфичность и `@starting-style` записан позже, поэтому в начальном состоянии выигрывает `opacity: 0`.
 
 <h2></h2>
 </dd>
@@ -382,7 +353,7 @@ height: 0;
 height: auto;
 ```
 
-Поэтому обычная числовая интерполяция между `0` и `auto` не определяется так же, как между двумя длинами.
+По умолчанию браузер не рассчитывает плавные промежуточные значения между длиной и `auto`. Если целевые браузеры поддерживают `interpolate-size`, можно включить `interpolate-size: allow-keywords` на анимируемом элементе и задать `transition: height 200ms`. Тогда браузер сможет плавно перейти от `height: 0` к `height: auto`. Между двумя ключевыми словами это не работает.
 
 Распространённые варианты:
 
@@ -411,8 +382,8 @@ height: auto;
 Основные значения:
 
 - `none` — значения keyframes не сохраняются вне активной анимации;
-- `forwards` — после завершения сохраняется подходящий последний keyframe;
-- `backwards` — во время задержки применяется начальный keyframe;
+- `forwards` — после завершения сохраняется значение, на котором анимация остановилась, с учётом направления и числа повторов;
+- `backwards` — до начала, во время положительной задержки, применяется первый кадр в направлении первого прохода.
 - `both` — сочетает `forwards` и `backwards`.
 
 ```css
@@ -565,9 +536,10 @@ element.style.willChange = "auto";
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panel,
+  .panel.is-open {
     transform: none;
-    transition-property: opacity;
+    transition: opacity 120ms ease;
   }
 }
 ```
@@ -612,6 +584,8 @@ const reducedMotion = window.matchMedia(
 ## Источники
 
 - [MDN: CSS transitions](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_transitions/Using_CSS_transitions)
+- [CSSWG: CSS Transitions Level 2](https://drafts.csswg.org/css-transitions-2/)
+- [CSSWG: CSS Animations — animation-fill-mode](https://drafts.csswg.org/css-animations-1/#animation-fill-mode)
 - [MDN: CSS animations](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_animations/Using_CSS_animations)
 - [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
 - [web.dev: Animations guide](https://web.dev/articles/animations-guide)

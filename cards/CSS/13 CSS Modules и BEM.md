@@ -79,7 +79,7 @@ button {
 }
 ```
 
-Если такой CSS попадёт в страницу, правило может примениться ко всем подходящим кнопкам.
+Если интеграция разрешает такие селекторы, это правило может примениться ко всем подходящим кнопкам страницы.
 
 Поэтому даже внутри CSS Module желательно привязывать selectors к локальному классу:
 
@@ -319,19 +319,9 @@ button {
 <dd>
 <h2></h2>
 
-Локализуются прежде всего имена локальных классов и анимаций.
+В обычном режиме локализации селектор `button` не содержит локального имени, которое можно преобразовать. Но результат зависит от настройки сборщика.
 
-Selector элемента сам по себе остаётся обычным CSS-selector:
-
-```scss
-button {
-  border: 0;
-}
-```
-
-Такое правило может затронуть все кнопки страницы после подключения файла.
-
-То же относится к общим selectors атрибутов:
+Например, строгий режим `pure` требует, чтобы каждый селектор содержал хотя бы один локальный класс или ID. Правило:
 
 ```scss
 [disabled] {
@@ -339,31 +329,15 @@ button {
 }
 ```
 
-и другим правилам, не ограниченным локальным классом.
-
-Безопаснее связать правило с корнем компонента:
+в обычном режиме может стать глобальным, а в `pure` вызовет ошибку сборки. Привяжите его к локальному классу кнопки:
 
 ```scss
-.root {
-  border: 0;
-}
-
 .root[disabled] {
   opacity: 0.5;
 }
 ```
 
-или:
-
-```scss
-.root {
-  .label {
-    font-weight: 600;
-  }
-}
-```
-
-CSS Module защищает локальное имя `.root`, но разработчик всё равно отвечает за область действия итогового selector.
+Если правило действительно должно распространяться на всё приложение, вынесите его в глобальный CSS.
 
 <h2></h2>
 </dd>
@@ -586,7 +560,7 @@ Button_primary__a1b2c Button_base__c3d4e
 
 Композиция не копирует declarations в правило `.primary` и не является аналогом Sass `@extend`. Она изменяет экспортируемый набор имён классов.
 
-В зависимости от сборщика можно составлять класс из другого CSS Module:
+Синтаксис `composes` зависит от интеграции. В классическом CSS Modules композицию указывают до остальных объявлений в правиле с одним локальным классом. Этот класс можно скомпоновать и из другого файла:
 
 ```scss
 .primary {
@@ -594,7 +568,7 @@ Button_primary__a1b2c Button_base__c3d4e
 }
 ```
 
-Это создаёт зависимость между файлами стилей, которая не видна непосредственно в JSX.
+Так появляется зависимость между файлами стилей, которую не видно в JSX. Порядок имён в `className` не решает конфликт: это делает каскад. Например, если у двух классов из разных файлов задан разный `color`, CSS Modules не гарантирует, какой цвет победит при композиции. Оставьте выбор цвета одному правилу или задайте приоритет явно средствами каскада.
 
 Если набор классов зависит от props или состояния React, часто понятнее собрать его в компоненте:
 
@@ -680,23 +654,29 @@ Card_title__a1b2c
 
 и не должен пытаться повторить его вручную.
 
-Если дочерний компонент должен поддерживать внешнюю настройку, лучше предоставить явный API:
+Если дочерний компонент должен поддерживать внешнюю настройку, лучше предоставить явный API. Здесь `className` добавляет внешний класс, а `textColor` задаёт значение CSS-переменной на корневом элементе:
 
 ```tsx
+import type { CSSProperties } from "react";
+import styles from "./Card.module.scss";
+
 type CardProps = {
   className?: string;
+  textColor?: string;
 };
 
-export function Card({ className }: CardProps) {
+export function Card({ className, textColor }: CardProps) {
+  const style: CSSProperties & { "--card-text-color": string | undefined } = {
+    "--card-text-color": textColor,
+  };
+
   return (
-    <article className={`${styles.root} ${className ?? ""}`}>
-      ...
+    <article className={`${styles.root} ${className ?? ""}`} style={style}>
+      Карточка
     </article>
   );
 }
 ```
-
-Для настройки внутренних значений также можно использовать CSS custom properties:
 
 ```scss
 .root {
@@ -705,11 +685,7 @@ export function Card({ className }: CardProps) {
 ```
 
 ```tsx
-<Card
-  style={{
-    "--card-text-color": "white",
-  }}
-/>
+<Card textColor="navy" />
 ```
 
 Другие варианты:
@@ -802,6 +778,7 @@ className={styles.root}
 ## Источники
 
 - [CSS Modules README](https://github.com/css-modules/css-modules)
+- [CSS Modules: composition](https://github.com/css-modules/css-modules/blob/master/docs/composition.md)
 - [Sass documentation](https://sass-lang.com/documentation/)
 - [MDN: CSS cascade](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade)
 
