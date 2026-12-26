@@ -521,68 +521,6 @@ button.primary[disabled]::before
 </details>
 
 <details>
-<summary><strong>Чем простой, составной и сложный селекторы отличаются?</strong></summary>
-
-<dl>
-<dd>
-<h2></h2>
-
-Простой selector описывает одно условие:
-
-```css
-button
-.button
-#checkout
-[disabled]
-:hover
-```
-
-Несколько простых selectors без комбинатора образуют compound selector:
-
-```css
-button.button[disabled]:hover
-```
-
-Все условия относятся к одному элементу.
-
-Несколько compound selectors, соединённых комбинаторами, образуют complex selector:
-
-```css
-.card > .header + .content
-```
-
-Здесь описываются несколько элементов и отношения между ними.
-
-Несколько отдельных selectors, разделённых запятыми, образуют selector list:
-
-```css
-button,
-a,
-input {
-}
-```
-
-Важно не путать пробел и отсутствие пробела:
-
-```css
-.button.primary
-```
-
-выбирает один элемент сразу с двумя классами.
-
-```css
-.button .primary
-```
-
-выбирает потомка `.primary` внутри `.button`.
-
-<h2></h2>
-</dd>
-</dl>
-
-</details>
-
-<details>
 <summary><strong>Почему <code>:is()</code> может изменить результат каскада, хотя набор элементов не изменился?</strong></summary>
 
 <dl>

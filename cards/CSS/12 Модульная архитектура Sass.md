@@ -699,63 +699,35 @@ $-internal-radius: 4px;
 </details>
 
 <details>
-<summary><strong><code>@use</code> - это CSS Modules?</strong></summary>
+<summary><strong>Как сгенерировать два варианта темы за одну Sass-компиляцию?</strong></summary>
 
 <dl>
 <dd>
 <h2></h2>
 
-Нет.
-
-`@use` относится к модульной системе Sass и работает во время компиляции:
+Повторный `@use ... with` для одного и того же модуля не позволяет загрузить его с другой конфигурацией в рамках одной компиляции. Если в одном CSS нужны сразу две темы, удобнее передать значения в mixin.
 
 ```scss
-@use "tokens";
-
-.root {
-  color: tokens.$primary;
+// _theme.scss
+@mixin colors($background, $text) {
+  background: $background;
+  color: $text;
 }
 ```
 
-Он управляет доступом к:
-
-- Sass-переменным;
-- функциям;
-- mixins;
-- CSS загружаемого модуля.
-
-CSS Modules — механизм сборщика, локализующий CSS-классы:
-
 ```scss
-// Button.module.scss
-.root {
-  display: inline-flex;
+// app.scss
+@use "theme";
+
+.light {
+  @include theme.colors(white, black);
+}
+.dark {
+  @include theme.colors(#111, white);
 }
 ```
 
-```ts
-import styles from "./Button.module.scss";
-```
-
-Сборщик преобразует локальное имя в уникальное имя вроде:
-
-```text
-Button_root__a1b2c
-```
-
-`@use` отвечает на вопрос:
-
-```text
-Какие Sass-инструменты доступны этому SCSS-файлу?
-```
-
-CSS Modules отвечает на вопрос:
-
-```text
-Как избежать глобального конфликта CSS-классов?
-```
-
-Оба механизма можно использовать одновременно в одном `Component.module.scss`.
+Модуль загружается один раз, но mixin выполняется дважды с разными аргументами. В итоговом CSS будут правила для обоих классов. Переключать один из них можно уже в браузере, без повторной компиляции Sass.
 
 <h2></h2>
 </dd>

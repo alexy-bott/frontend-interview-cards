@@ -606,61 +606,32 @@ Mixin задаёт внешнюю структуру, а вызывающий к
 </details>
 
 <details>
-<summary><strong>Чем Sass-функция отличается от mixin?</strong></summary>
+<summary><strong>Как обнаружить опечатку в имени Sass-токена при сборке?</strong></summary>
 
 <dl>
 <dd>
 <h2></h2>
 
-Функция вычисляет и возвращает значение:
+Если `map.get()` не находит ключ, Sass возвращает `null`. Декларация со значением `null` не попадёт в CSS. Поэтому опечатка в имени токена может остаться незаметной.
 
 ```scss
-@function spacing($step) {
-  @return $step * 4px;
+@use "sass:map";
+
+$colors: ("primary": #246bfe);
+
+@function color($name) {
+  @if not map.has-key($colors, $name) {
+    @error "Неизвестный цвет: #{$name}";
+  }
+  @return map.get($colors, $name);
 }
 
-.card {
-  padding: spacing(4);
-}
-```
-
-Результат:
-
-```css
-.card {
-  padding: 16px;
-}
-```
-
-Mixin вставляет declarations или целые CSS-правила:
-
-```scss
-@mixin truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.title {
-  @include truncate;
+.button {
+  background: color("primray");
 }
 ```
 
-Функция подходит для:
-
-- вычисления;
-- получения значения из map;
-- преобразования токена;
-- проверки аргумента.
-
-Mixin подходит для:
-
-- группы declarations;
-- media query;
-- псевдоклассов;
-- передачи блока через `@content`.
-
-Практическое правило: если нужен результат внутри значения свойства — функция; если нужно вставить CSS — mixin.
+Вместо пропуска фона компиляция остановится с сообщением о неизвестном цвете. После исправления ключа на `"primary"` Sass сгенерирует обычное значение `#246bfe`. Так ошибки в именах токенов обнаруживаются до запуска страницы.
 
 <h2></h2>
 </dd>

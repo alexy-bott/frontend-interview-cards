@@ -389,7 +389,6 @@ inset-block-start: 0;
 | Прилипающий заголовок таблицы | `sticky` + `inset-block-start` |
 | Floating chat button | `fixed` |
 | Tooltip или popover | `absolute`/`fixed` + расчёт позиции всплывающего элемента |
-| Anchor для badge/icon | `relative` на контейнере + `absolute` у потомка |
 | Сдвиг декоративного элемента | `relative` или `transform` |
 | Модальное окно | `fixed` overlay, часто через Portal |
 
